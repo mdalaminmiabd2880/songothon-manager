@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>সংগঠন ম্যানেজার — অ্যাডমিন কন্ট্রোল প্যানেল</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand: #047857;
+      --brand-dark: #065f46;
+      --brand-light: #ecfdf5;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+      background-color: #f3f6f8;
+      color: #1e293b;
+      margin: 0;
+    }
+    .brand-gradient {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+    }
+    .card-soft {
+      background: #ffffff;
+      border-radius: 1.25rem;
+      box-shadow: 0 2px 14px rgba(15, 23, 42, 0.05);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    .hero-shadow {
+      box-shadow: 0 10px 24px -6px rgba(4, 120, 87, 0.35);
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    /* Clean Print Layout for PDF Export */
+    @media print {
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      #print-area { display: block !important; position: static !important; padding: 0 !important; }
+      .card-soft { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+  <meta name="theme-color" content="#047857" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="w-full max-w-2xl mx-auto min-h-screen bg-[#f3f6f8] flex flex-col shadow-sm">
+
+    <!-- Top Brand Header -->
+    <header class="brand-gradient text-white px-4 pt-5 pb-4 rounded-b-[1.5rem] sticky top-0 z-30 no-print shadow-md">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="header-logo" class="w-11 h-11 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center overflow-hidden shrink-0">
+            <i data-lucide="shield" class="w-6 h-6 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 id="header-org-name" class="text-lg font-bold leading-tight truncate">আমার সংগঠন</h1>
+            <p id="header-org-sub" class="text-xs text-emerald-100 truncate">অ্যাডমিন কন্ট্রোল প্যানেল</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-top-syllabus" type="button" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition text-white text-sm font-semibold px-3.5 py-2 rounded-full border border-white/25">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>সিলেবাস</span>
+          </button>
+          <button id="btn-public-mode" type="button" title="পাবলিক নিবন্ধন ফরম" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center justify-center border border-white/25">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Segmented Navigation -->
+    <nav id="main-tabs" class="px-4 pt-4 pb-1 no-print">
+      <div class="bg-slate-200/80 p-1 rounded-2xl grid grid-cols-3 gap-1">
+        <button data-tab="dashboard" type="button" class="tab-btn py-2.5 px-2 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5">
+          ড্যাশবোর্ড
+        </button>
+        <button data-tab="branding" type="button" class="tab-btn py-2.5 px-2 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5">
+          ব্র্যান্ডিং
+        </button>
+        <button data-tab="data" type="button" class="tab-btn py-2.5 px-2 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5">
+          ডেটা ও PDF
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Dynamic Content -->
+    <main id="main-content" class="flex-1 px-4 py-4 pb-10 space-y-4 no-print"></main>
+
+    <!-- Printable Area (Visible only during Print / PDF) -->
+    <section id="print-area" class="hidden p-6 bg-white text-slate-900"></section>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-0 sm:p-4 no-print">
+    <div id="modal-panel" class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h3 id="modal-title" class="text-lg font-bold text-slate-800">শিরোনাম</h3>
+        <button id="modal-close" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =====================================================
+      // Constants & Helpers
+      // =====================================================
+      const STORAGE_KEY = 'songothon_manager_state_v1';
+      const IDB_NAME = 'songothon_syllabus_pdfs_v1';
+      const IDB_STORE = 'pdf_blobs';
+
+      const TIERS = [
+        { key: 'supporter', label: 'সমর্থক', icon: 'heart-handshake', color: '#0284c7', bg: 'bg-sky-50', text: 'text-sky-600', border: 'border-sky-100', bar: 'bg-sky-500' },
+        { key: 'worker', label: 'কর্মী', icon: 'briefcase', color: '#d97706', bg: 'bg-amber-50', text: 'text-amber-600', border: 'border-amber-100', bar: 'bg-amber-500' },
+        { key: 'associate', label: 'সাথী', icon: 'users', color: '#7c3aed', bg: 'bg-violet-50', text: 'text-violet-600', border: 'border-violet-100', bar: 'bg-violet-500' },
+        { key: 'member', label: 'সদস্য', icon: 'shield-check', color: '#059669', bg: 'bg-emerald-50', text: 'text-emerald-600', border: 'border-emerald-100', bar: 'bg-emerald-500' }
+      ];
+
+      const SYLLABUS_FOLDERS = [
+        { key: 'worker', label: 'কর্মী', bg: 'bg-amber-50/80', border: 'border-amber-200/80', text: 'text-amber-700', icon: 'text-amber-600', badge: 'bg-amber-100 text-amber-800' },
+        { key: 'associate', label: 'সাথী', bg: 'bg-violet-50/80', border: 'border-violet-200/80', text: 'text-violet-700', icon: 'text-violet-600', badge: 'bg-violet-100 text-violet-800' },
+        { key: 'member', label: 'সদস্য', bg: 'bg-emerald-50/80', border: 'border-emerald-200/80', text: 'text-emerald-700', icon: 'text-emerald-600', badge: 'bg-emerald-100 text-emerald-800' }
+      ];
+
+      const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+      const THEME_PRESETS = [
+        { name: 'এমেরাল্ড সবুজ', primary: '#047857', dark: '#065f46' },
+        { name: 'নীল', primary: '#1d4ed8', dark: '#1e3a8a' },
+        { name: 'টিল', primary: '#0f766e', dark: '#115e59' },
+        { name: 'বেগুনি', primary: '#6d28d9', dark: '#4c1d95' },
+        { name: 'মেরুন', primary: '#9f1239', dark: '#881337' }
+      ];
+
+      // Pre-loaded verified Google Drive syllabus books for সাথী folder
+      const DEFAULT_STATE = {
+        branding: {
+          orgName: 'আমার সংগঠন',
+          subtitle: 'অ্যাডমিন কন্ট্রোল প্যানেল',
+          primaryColor: '#047857',
+          darkColor: '#065f46',
+          logoDataUrl: '',
+          logoIcon: 'shield'
+        },
+        adminAuth: { username: 'admin', password: 'admin123' },
+        nextId: 105,
+        members: [
+          { id: 'ORG-101', name: 'আব্দুল্লাহ আল মামুন', tier: 'supporter', blood: 'A+', phone: '01700-000101', unit: 'উপশাখা ১', education: 'এইচএসসি', joinDate: '2026-01-12', status: 'approved', password: '123456', donationStatus: 'ready', lastDonationDate: '2026-06-15', note: '' },
+          { id: 'ORG-102', name: 'মোঃ তানভীর হাসান', tier: 'worker', blood: 'B+', phone: '01700-000102', unit: 'উপশাখা ২', education: 'অনার্স ২য় বর্ষ', joinDate: '2025-08-20', status: 'approved', password: '123456', donationStatus: 'rest', lastDonationDate: '2026-11-28', note: '' },
+          { id: 'ORG-103', name: 'সাইফুল ইসলাম', tier: 'associate', blood: 'AB+', phone: '01700-000103', unit: 'থানা শাখা', education: 'অনার্স ৪র্থ বর্ষ', joinDate: '2024-11-05', status: 'approved', password: '123456', donationStatus: 'ready', lastDonationDate: '', note: '' },
+          { id: 'ORG-104', name: 'মাহমুদুল হাসান', tier: 'member', blood: 'O+', phone: '01700-000104', unit: 'কেন্দ্রীয় ইউনিট', education: 'মাস্টার্স', joinDate: '2023-05-15', status: 'approved', password: '123456', donationStatus: 'ready', lastDonationDate: '2026-04-02', note: '' }
+        ],
+        folderLinks: {
+          worker: '',
+          associate: 'https://drive.google.com/drive/folders/1W5XAQKIzTsMWtjPQvMVSwVxEVIt5sbCl',
+          member: ''
+        },
+        syllabus: [
+          { id: 'SYL-1', folder: 'associate', title: 'ইকামতে দ্বীন.pdf', type: 'drive', url: 'https://drive.google.com/file/d/1-ptQKYtg1i5a1Gnp45_MpeVh8t99Euj4/view?usp=drivesdk', sizeText: '২.৮ MB', addedAt: '2026-12-21' },
+          { id: 'SYL-2', folder: 'associate', title: 'ইসলামী আন্দোলনের কর্মীদের পারস্পরিক সম্পর্ক.pdf', type: 'drive', url: 'https://drive.google.com/file/d/17dvz5KbSVZJkEIu5Z0KZ1EDwd38xwGP5/view?usp=drivesdk', sizeText: '২.৬ MB', addedAt: '2026-12-21' },
+          { id: 'SYL-3', folder: 'associate', title: 'সুবহে সাদিক.pdf', type: 'drive', url: 'https://drive.google.com/file/d/1GFYTFVKTr6wZVVw_Gfmw9CLBkY-ITgO8/view?usp=drivesdk', sizeText: '৪.৭ MB', addedAt: '2026-12-21' },
+          { id: 'SYL-4', folder: 'associate', title: 'আমাদের জাতিসত্তার বিকাশধারা.pdf', type: 'drive', url: 'https://drive.google.com/file/d/1pbCyJH_KYUHLlYb4jQVGu3_L6mWoOctR/view?usp=drivesdk', sizeText: '৬.১ MB', addedAt: '2026-12-21' },
+          { id: 'SYL-5', folder: 'associate', title: 'কারাগারে রাতদিন.pdf', type: 'drive', url: 'https://drive.google.com/file/d/1_DnrOHLIFpasYW0S_GI5PAr7cZ4FISgN/view?usp=drivesdk', sizeText: '৬.৯ MB', addedAt: '2026-12-21' },
+          { id: 'SYL-6', folder: 'associate', title: 'রাসুলুল্লাহর(সাঃ) বিপ্লবী জীবন.pdf', type: 'drive', url: 'https://drive.google.com/file/d/1fQ278OK_zdHiunasK1sweU2k5QlTdnWw/view?usp=drivesdk', sizeText: '৫.১ MB', addedAt: '2026-12-21' },
+          { id: 'SYL-7', folder: 'associate', title: 'আসান ফেকাহ (১).pdf', type: 'drive', url: 'https://drive.google.com/file/d/1Pik_BbcuEqjWoW4y7ORu4DQgDMQ6t4ub/view?usp=drivesdk', sizeText: '৬.৭ MB', addedAt: '2026-12-21' },
+          { id: 'SYL-8', folder: 'associate', title: 'আসান ফেকাহ (২).pdf', type: 'drive', url: 'https://drive.google.com/file/d/1oXLIuPV88QwhSMv-OM9tLHGGCX5NQ-xz/view?usp=drivesdk', sizeText: '৬.২ MB', addedAt: '2026-12-21' }
+        ],
+        readingProgress: { admin: ['SYL-1'] },
+        quizzes: [
+          { id: 'Q-1', folder: 'associate', question: 'নিচের কোনটি সাথী সিলেবাসের অন্তর্ভুক্ত বই?', options: ['ইকামতে দ্বীন', 'সুবহে সাদিক', 'আসান ফেকাহ (১)', 'উপরের সবগুলো'], correctIndex: 3 },
+          { id: 'Q-2', folder: 'associate', question: '"আমাদের জাতিসত্তার বিকাশধারা" বইটি কোন ফোল্ডারে যুক্ত আছে?', options: ['কর্মী', 'সাথী', 'সদস্য', 'সমর্থক'], correctIndex: 1 },
+          { id: 'Q-3', folder: 'associate', question: 'সাথী সিলেবাসে "আসান ফেকাহ"-এর কয়টি খণ্ড যুক্ত আছে?', options: ['১টি', '২টি', '৩টি', '৪টি'], correctIndex: 1 }
+        ]
+      };
+
+      const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      function toBn(val) {
+        return String(val).replace(/\d/g, d => bnDigits[d]);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeUrl(url) {
+        const s = String(url || '').trim();
+        if (!s) return '';
+        if (/^https?:\/\//i.test(s)) return s;
+        return 'https://' + s;
+      }
+
+      function formatBytes(bytes) {
+        if (!bytes || isNaN(bytes)) return 'অজানা সাইজ';
+        if (bytes < 1024) return `${toBn(bytes)} B`;
+        if (bytes < 1024 * 1024) return `${toBn((bytes / 1024).toFixed(1))} KB`;
+        return `${toBn((bytes / (1024 * 1024)).toFixed(1))} MB`;
+      }
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return clone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return {
+            branding: { ...DEFAULT_STATE.branding, ...(parsed.branding || {}) },
+            nextId: Number(parsed.nextId) || DEFAULT_STATE.nextId,
+            members: Array.isArray(parsed.members) ? parsed.members : clone(DEFAULT_STATE.members),
+            adminAuth: { ...DEFAULT_STATE.adminAuth, ...(parsed.adminAuth || {}) },
+            folderLinks: { ...DEFAULT_STATE.folderLinks, ...(parsed.folderLinks || {}) },
+            syllabus: Array.isArray(parsed.syllabus) ? parsed.syllabus : clone(DEFAULT_STATE.syllabus),
+            readingProgress: parsed.readingProgress && typeof parsed.readingProgress === 'object' ? parsed.readingProgress : clone(DEFAULT_STATE.readingProgress),
+            quizzes: Array.isArray(parsed.quizzes) ? parsed.quizzes : clone(DEFAULT_STATE.quizzes)
+          };
+        } catch (err) {
+          return clone(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('ব্রাউজার স্টোরেজে সেভ করা যায়নি (স্টোরেজ পূর্ণ হতে পারে)।', 'error');
+        }
+      }
+
+      // =====================================================
+      // IndexedDB Helper for Local PDF Uploads
+      // =====================================================
+      function openPdfDB() {
+        return new Promise((resolve, reject) => {
+          try {
+            if (!('indexedDB' in window)) {
+              reject(new Error('IndexedDB supported নয়'));
+              return;
+            }
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => reject(req.error || new Error('DB open error'));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      async function savePdfBlob(id, fileBlob, filename) {
+        const db = await openPdfDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put({ id, blob: fileBlob, filename, savedAt: Date.now() });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function getPdfBlob(id) {
+        const db = await openPdfDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function deletePdfBlob(id) {
+        try {
+          const db = await openPdfDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).delete(id);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (err) {
+          // ignore if unavailable
+        }
+      }
+
+      // =====================================================
+      // App State
+      // =====================================================
+      let state = loadState();
+      let session = { role: 'admin', userId: 'admin' };
+      let activeTab = 'dashboard'; // 'dashboard' | 'branding' | 'data'
+      let activeView = 'home'; // 'home' | 'members' | 'pending' | 'syllabus' | 'blood' | 'public' | 'login' | 'otp' | 'profile'
+      let viewFilter = { tier: 'all', blood: 'all', bloodReadyOnly: false, folder: 'associate', syllabusSubTab: 'books', search: '' };
+      let otpFlow = { targetKey: '', targetType: '', code: '', sent: false };
+      let quizState = { folder: 'associate', answers: {}, submitted: false };
+
+      function isAdmin() { return session.role === 'admin'; }
+      function currentMember() { return session.role === 'member' ? state.members.find(m => m.id === session.userId) || null : null; }
+      function normalizeTel(phone) { return String(phone || '').replace(/[^\d+]/g, ''); }
+      function normalizeWa(phone) {
+        let d = String(phone || '').replace(/\D/g, '');
+        if (d.startsWith('01') && d.length === 11) d = '88' + d;
+        return d;
+      }
+      function getReadSet() {
+        const arr = state.readingProgress[session.userId || 'admin'];
+        return new Set(Array.isArray(arr) ? arr : []);
+      }
+      function toggleBookRead(bookId) {
+        const uid = session.userId || 'admin';
+        const set = getReadSet();
+        if (set.has(bookId)) set.delete(bookId); else set.add(bookId);
+        state.readingProgress[uid] = Array.from(set);
+        saveState();
+      }
+      function donationBadgeHtml(m) {
+        const ready = m.donationStatus !== 'rest';
+        return `<div class="flex items-center flex-wrap gap-1.5 mt-1">
+          <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${ready ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}">
+            <span class="w-1.5 h-1.5 rounded-full ${ready ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+            ${ready ? 'রক্তদানে প্রস্তুত' : 'বিশ্রামে'}
+          </span>
+          <span class="text-[11px] text-slate-500">সর্বশেষ: ${m.lastDonationDate ? escapeHtml(m.lastDonationDate) : 'তথ্য নেই'}</span>
+        </div>`;
+      }
+      function contactButtonsHtml(phone) {
+        const tel = normalizeTel(phone);
+        const wa = normalizeWa(phone);
+        if (!tel) return `<div class="text-xs text-slate-400">মোবাইল নম্বর যুক্ত নেই</div>`;
+        return `<div class="space-y-1.5">
+          <div class="text-xs font-semibold text-slate-700">${escapeHtml(phone)}</div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <a href="tel:${escapeHtml(tel)}" class="inline-flex items-center gap-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold px-2.5 py-1 rounded-lg"><i data-lucide="phone-call" class="w-3 h-3"></i> কল</a>
+            <a href="https://wa.me/${escapeHtml(wa)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-2.5 py-1 rounded-lg"><i data-lucide="message-circle" class="w-3 h-3"></i> WhatsApp</a>
+            <a href="sms:${escapeHtml(tel)}" class="inline-flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold px-2.5 py-1 rounded-lg"><i data-lucide="message-square" class="w-3 h-3"></i> SMS</a>
+          </div>
+        </div>`;
+      }
+
+      // =====================================================
+      // UI Helpers: Toast, Modal, Copy
+      // =====================================================
+      function showToast(msg, type = 'success') {
+        const wrap = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-700';
+        el.className = `${bg} text-white text-sm font-medium px-4 py-2.5 rounded-2xl shadow-lg pointer-events-auto transition-all duration-200 max-w-xs text-center`;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 220);
+        }, 2800);
+      }
+
+      function openModal(title, bodyHtml) {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        const root = document.getElementById('modal-root');
+        root.classList.remove('hidden');
+        root.classList.add('flex');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function closeModal() {
+        const root = document.getElementById('modal-root');
+        root.classList.add('hidden');
+        root.classList.remove('flex');
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('লিংক কপি হয়েছে!'))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          showToast('লিংক কপি হয়েছে!');
+        } catch (err) {
+          showToast('কপি করা যায়নি।', 'error');
+        }
+      }
+
+      function applyBranding() {
+        document.documentElement.style.setProperty('--brand', state.branding.primaryColor || '#047857');
+        document.documentElement.style.setProperty('--brand-dark', state.branding.darkColor || '#065f46');
+        document.getElementById('header-org-name').textContent = state.branding.orgName || 'আমার সংগঠন';
+        document.getElementById('header-org-sub').textContent = state.branding.subtitle || 'অ্যাডমিন কন্ট্রোল প্যানেল';
+        const logoBox = document.getElementById('header-logo');
+        if (state.branding.logoDataUrl) {
+          logoBox.innerHTML = `<img src="${escapeHtml(state.branding.logoDataUrl)}" alt="লোগো" class="w-full h-full object-cover" />`;
+        } else {
+          logoBox.innerHTML = `<i data-lucide="${escapeHtml(state.branding.logoIcon || 'shield')}" class="w-6 h-6 text-white"></i>`;
+        }
+      }
+
+      function getApprovedMembers() {
+        return state.members.filter(m => m.status !== 'pending');
+      }
+
+      function getPendingMembers() {
+        return state.members.filter(m => m.status === 'pending');
+      }
+
+      function getTierMeta(key) {
+        return TIERS.find(t => t.key === key) || TIERS[0];
+      }
+
+      function getFolderMeta(key) {
+        return SYLLABUS_FOLDERS.find(f => f.key === key) || SYLLABUS_FOLDERS[1];
+      }
+
+      // =====================================================
+      // Print / PDF Generator (Member List & Blood Group)
+      // =====================================================
+      function printMemberReport(title, members) {
+        const printArea = document.getElementById('print-area');
+        const rows = members.length
+          ? members.map((m, i) => `
+            <tr>
+              <td class="border border-slate-300 px-3 py-2 text-center">${toBn(i + 1)}</td>
+              <td class="border border-slate-300 px-3 py-2 font-mono text-xs">${escapeHtml(m.id)}</td>
+              <td class="border border-slate-300 px-3 py-2 font-semibold">${escapeHtml(m.name)}</td>
+              <td class="border border-slate-300 px-3 py-2">${escapeHtml(getTierMeta(m.tier).label)}</td>
+              <td class="border border-slate-300 px-3 py-2 text-center font-bold text-rose-700">${escapeHtml(m.blood)}</td>
+              <td class="border border-slate-300 px-3 py-2">${escapeHtml(m.phone || '-')}</td>
+              <td class="border border-slate-300 px-3 py-2">${escapeHtml(m.unit || '-')}</td>
+              <td class="border border-slate-300 px-3 py-2">${escapeHtml(m.education || '-')}</td>
+            </tr>`).join('')
+          : `<tr><td colspan="8" class="border border-slate-300 px-3 py-6 text-center text-slate-500">কোনো তথ্য পাওয়া যায়নি</td></tr>`;
+
+        printArea.innerHTML = `
+          <div class="mb-5 pb-3 border-b-2 border-emerald-700 flex items-center justify-between">
+            <div>
+              <h1 class="text-2xl font-bold text-emerald-800">${escapeHtml(state.branding.orgName)}</h1>
+              <p class="text-sm text-slate-600">${escapeHtml(title)}</p>
+            </div>
+            <div class="text-right text-xs text-slate-500">
+              <div>মোট সংখ্যা: <strong>${toBn(members.length)} জন</strong></div>
+              <div>তারিখ: ${new Date().toLocaleDateString('bn-BD')}</div>
+            </div>
+          </div>
+          <table class="w-full border-collapse text-sm">
+            <thead>
+              <tr class="bg-emerald-50">
+                <th class="border border-slate-300 px-2 py-2">ক্রম</th>
+                <th class="border border-slate-300 px-2 py-2">আইডি</th>
+                <th class="border border-slate-300 px-2 py-2 text-left">নাম</th>
+                <th class="border border-slate-300 px-2 py-2 text-left">স্তর</th>
+                <th class="border border-slate-300 px-2 py-2">রক্ত</th>
+                <th class="border border-slate-300 px-2 py-2 text-left">মোবাইল</th>
+                <th class="border border-slate-300 px-2 py-2 text-left">ইউনিট/শাখা</th>
+                <th class="border border-slate-300 px-2 py-2 text-left">শিক্ষাগত যোগ্যতা</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+        try {
+          window.print();
+          showToast('PDF প্রিন্ট প্রিভিউ খোলা হয়েছে।', 'info');
+        } catch (err) {
+          showToast('এই ব্রাউজারে সরাসরি প্রিন্ট করা যায়নি।', 'error');
+        }
+      }
+
+      // =====================================================
+      // Render Main Views
+      // =====================================================
+      function updateTabButtons() {
+        const nav = document.getElementById('main-tabs');
+        nav.classList.toggle('hidden', activeView !== 'home');
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === activeTab;
+          btn.className = isActive
+            ? 'tab-btn py-2.5 px-2 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5 bg-white text-emerald-800 shadow-sm'
+            : 'tab-btn py-2.5 px-2 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+        });
+      }
+
+      function render() {
+        applyBranding();
+        updateTabButtons();
+        const main = document.getElementById('main-content');
+
+        if (activeView === 'members') {
+          main.innerHTML = renderMembersView();
+        } else if (activeView === 'pending') {
+          main.innerHTML = renderPendingView();
+        } else if (activeView === 'syllabus') {
+          main.innerHTML = renderSyllabusView();
+        } else if (activeView === 'blood') {
+          main.innerHTML = renderBloodView();
+        } else if (activeView === 'public') {
+          main.innerHTML = renderPublicFormView();
+        } else if (activeView === 'login') {
+          main.innerHTML = renderLoginView();
+        } else if (activeView === 'otp') {
+          main.innerHTML = renderOtpResetView();
+        } else if (activeView === 'profile') {
+          main.innerHTML = renderProfileView();
+        } else {
+          if (activeTab === 'dashboard') main.innerHTML = renderDashboardTab();
+          else if (activeTab === 'branding') main.innerHTML = renderBrandingTab();
+          else main.innerHTML = renderDataTab();
+        }
+
+        if (window.lucide) lucide.createIcons();
+        bindDynamicEvents();
+      }
+
+      // 1. Dashboard Tab
+      function renderDashboardTab() {
+        const approved = getApprovedMembers();
+        const pending = getPendingMembers();
+        const total = approved.length;
+
+        const tierCardsHtml = TIERS.map(t => {
+          const count = approved.filter(m => m.tier === t.key).length;
+          const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+          return `
+            <button data-open-tier="${t.key}" type="button" class="card-soft p-4 text-left hover:shadow-md active:scale-[0.98] transition flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-semibold text-slate-600">${t.label}</div>
+                <div class="text-3xl font-bold text-slate-900 mt-1 leading-none">${count}</div>
+                <div class="text-xs font-medium text-slate-400 mt-1.5">${pct}%</div>
+              </div>
+              <div class="w-12 h-12 rounded-2xl ${t.bg} border ${t.border} flex items-center justify-center shrink-0">
+                <i data-lucide="${t.icon}" class="w-6 h-6 ${t.text}"></i>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        const syllabusTilesHtml = SYLLABUS_FOLDERS.map(f => {
+          const count = state.syllabus.filter(s => s.folder === f.key).length;
+          return `
+            <button data-open-folder="${f.key}" type="button" class="${f.bg} border ${f.border} rounded-2xl p-3.5 text-center hover:shadow-sm active:scale-[0.97] transition">
+              <i data-lucide="folder" class="w-7 h-7 mx-auto ${f.icon} mb-1.5"></i>
+              <div class="text-sm font-bold ${f.text}">${f.label}</div>
+              <div class="text-xs font-medium text-slate-500 mt-0.5">${toBn(count)}টি PDF</div>
+            </button>
+          `;
+        }).join('');
+
+        const statsBarsHtml = TIERS.map(t => {
+          const count = approved.filter(m => m.tier === t.key).length;
+          const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-sm">
+                <span class="font-semibold text-slate-700">${t.label}</span>
+                <span class="text-slate-500 font-medium">${toBn(count)} জন (${pct}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${t.bar} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const bloodCardsHtml = BLOOD_GROUPS.map(bg => {
+          const count = approved.filter(m => m.blood === bg).length;
+          return `
+            <button data-open-blood="${bg}" type="button" class="rounded-2xl bg-rose-50/60 hover:bg-rose-50 border border-rose-100 py-3 px-2 text-center active:scale-95 transition">
+              <div class="text-base font-bold text-rose-700">${bg}</div>
+              <div class="text-xs text-slate-600 font-medium mt-0.5">${toBn(count)} জন</div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="space-y-4 fade-in">
+            <!-- Hero Card -->
+            <section class="brand-gradient hero-shadow rounded-[1.5rem] p-5 text-white relative overflow-hidden">
+              <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10"></div>
+              <div class="relative flex items-center justify-between gap-4">
+                <div>
+                  <p class="text-sm text-emerald-100 font-medium">মোট নিবন্ধিত জনশক্তি</p>
+                  <div class="text-5xl font-bold mt-1 leading-none">${total}</div>
+                  <p class="text-xs text-emerald-100/90 mt-2.5">৪টি স্তরে বিভক্ত তালিকা</p>
+                </div>
+                <div class="flex flex-col gap-2.5 shrink-0">
+                  <button id="btn-hero-pdf" type="button" class="inline-flex items-center justify-center gap-1.5 bg-white text-emerald-800 hover:bg-emerald-50 font-bold text-sm px-4 py-2.5 rounded-2xl shadow-sm active:scale-95 transition">
+                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                    <span>সব PDF</span>
+                  </button>
+                  <button id="btn-hero-add" type="button" class="inline-flex items-center justify-center gap-1.5 bg-white/15 hover:bg-white/25 text-white border border-white/30 font-semibold text-sm px-4 py-2.5 rounded-2xl active:scale-95 transition">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    <span>নতুন যুক্ত</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Pending Approvals Bar -->
+            <button id="btn-open-pending" type="button" class="w-full card-soft px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 active:scale-[0.99] transition">
+              <div class="flex items-center gap-2.5 text-slate-700 font-semibold text-sm">
+                <i data-lucide="check-circle-2" class="w-5 h-5 ${pending.length ? 'text-amber-500' : 'text-emerald-600'}"></i>
+                <span>পেন্ডিং অনুমোদন</span>
+              </div>
+              <span class="text-sm font-bold ${pending.length ? 'text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full' : 'text-emerald-700'}">${toBn(pending.length)}টি</span>
+            </button>
+
+            <!-- 4 Tier Grid -->
+            <section class="grid grid-cols-2 gap-3">
+              ${tierCardsHtml}
+            </section>
+
+            <!-- Syllabus Folders Card -->
+            <section class="card-soft p-4 space-y-3.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-slate-800 font-bold text-base">
+                  <i data-lucide="folder-open" class="w-5 h-5 text-emerald-700"></i>
+                  <span>সিলেবাস ফোল্ডার (PDF বই)</span>
+                </div>
+                <button id="btn-syllabus-all" type="button" class="text-sm font-bold text-emerald-700 hover:underline">সব দেখুন</button>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5">
+                ${syllabusTilesHtml}
+              </div>
+            </section>
+
+            <!-- Tier Statistics Card -->
+            <section class="card-soft p-4 space-y-3.5">
+              <div class="flex items-center gap-2 text-slate-800 font-bold text-base">
+                <i data-lucide="bar-chart-3" class="w-5 h-5 text-emerald-700"></i>
+                <span>স্তরভিত্তিক পরিসংখ্যান</span>
+              </div>
+              <div class="space-y-3">
+                ${statsBarsHtml}
+              </div>
+            </section>
+
+            <!-- Blood Group Card -->
+            <section class="card-soft p-4 space-y-3.5">
+              <div class="flex items-center gap-2 text-slate-800 font-bold text-base">
+                <i data-lucide="droplet" class="w-5 h-5 text-rose-500"></i>
+                <span>রক্তের গ্রুপভিত্তিক তথ্য (ক্লিক করে PDF)</span>
+              </div>
+              <div class="grid grid-cols-4 gap-2">
+                ${bloodCardsHtml}
+              </div>
+            </section>
+
+            <!-- Compact Login / Profile Strip -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btn-go-profile" type="button" class="card-soft px-3.5 py-3 flex items-center gap-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                <i data-lucide="user-circle" class="w-4 h-4 text-emerald-700"></i>
+                <span>প্রোফাইল ও পাসওয়ার্ড</span>
+              </button>
+              <button id="btn-go-login" type="button" class="card-soft px-3.5 py-3 flex items-center gap-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+                <i data-lucide="lock" class="w-4 h-4 text-amber-600"></i>
+                <span>লগইন / OTP রিসেট</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. Branding Tab
+      function renderBrandingTab() {
+        const iconChoices = ['shield', 'award', 'book-open', 'globe', 'compass', 'star'];
+        return `
+          <div class="space-y-4 fade-in">
+            <section class="card-soft p-5 space-y-4">
+              <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="palette" class="w-5 h-5 text-emerald-700"></i>
+                অ্যাপের নাম, লোগো ও রঙ
+              </h2>
+
+              <!-- Live Preview -->
+              <div class="brand-gradient rounded-2xl p-4 text-white flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/30 flex items-center justify-center overflow-hidden shrink-0">
+                  ${state.branding.logoDataUrl
+                    ? `<img src="${escapeHtml(state.branding.logoDataUrl)}" class="w-full h-full object-cover" alt="লোগো প্রিভিউ" />`
+                    : `<i data-lucide="${escapeHtml(state.branding.logoIcon || 'shield')}" class="w-6 h-6 text-white"></i>`}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-base font-bold truncate">${escapeHtml(state.branding.orgName)}</div>
+                  <div class="text-xs text-white/80 truncate">${escapeHtml(state.branding.subtitle)}</div>
+                </div>
+              </div>
+
+              <form id="form-branding" class="space-y-4">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">সংগঠনের নাম</label>
+                  <input name="orgName" type="text" required value="${escapeHtml(state.branding.orgName)}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1">সাবটাইটেল</label>
+                  <input name="subtitle" type="text" value="${escapeHtml(state.branding.subtitle)}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-2">থিম কালার নির্বাচন</label>
+                  <div class="flex flex-wrap gap-2">
+                    ${THEME_PRESETS.map(p => `
+                      <button type="button" data-theme-primary="${p.primary}" data-theme-dark="${p.dark}" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 ${state.branding.primaryColor === p.primary ? 'border-slate-800 bg-slate-100' : 'border-slate-200 bg-white'}">
+                        <span class="w-3.5 h-3.5 rounded-full" style="background:${p.primary}"></span>
+                        ${p.name}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-2">লোগো আইকন</label>
+                  <div class="grid grid-cols-6 gap-2">
+                    ${iconChoices.map(ic => `
+                      <button type="button" data-logo-icon="${ic}" class="h-11 rounded-xl border flex items-center justify-center transition ${!state.branding.logoDataUrl && state.branding.logoIcon === ic ? 'border-emerald-600 bg-emerald-50 text-emerald-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}">
+                        <i data-lucide="${ic}" class="w-5 h-5"></i>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">কাস্টম লোগো ছবি আপলোড (ঐচ্ছিক)</label>
+                  <div class="flex items-center gap-2">
+                    <label class="flex-1 cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold px-4 py-2.5 rounded-xl text-center transition">
+                      <input id="input-logo-file" type="file" accept="image/*" class="hidden" />
+                      ছবি নির্বাচন করুন
+                    </label>
+                    ${state.branding.logoDataUrl ? `<button id="btn-remove-logo" type="button" class="px-3.5 py-2.5 rounded-xl bg-rose-50 text-rose-700 text-sm font-semibold">মুছুন</button>` : ''}
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full brand-gradient text-white font-bold py-3 rounded-xl shadow-sm active:scale-[0.98] transition">
+                  ব্র্যান্ডিং সেভ করুন
+                </button>
+              </form>
+            </section>
+          </div>
+        `;
+      }
+
+      // 3. Data & PDF Tab
+      function renderDataTab() {
+        const approved = getApprovedMembers();
+        const totalSyllabus = state.syllabus.length;
+        const driveCount = state.syllabus.filter(s => s.type === 'drive').length;
+        const localCount = state.syllabus.filter(s => s.type === 'local').length;
+
+        return `
+          <div class="space-y-4 fade-in">
+            <section class="card-soft p-5 space-y-3">
+              <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="file-text" class="w-5 h-5 text-emerald-700"></i>
+                রিপোর্ট ও PDF এক্সপোর্ট
+              </h2>
+              <p class="text-xs text-slate-500">মোট নিবন্ধিত জনশক্তি: <strong>${toBn(approved.length)} জন</strong> · সিলেবাস বই: <strong>${toBn(totalSyllabus)}টি</strong> (ড্রাইভ: ${toBn(driveCount)}, লোকাল: ${toBn(localCount)})</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button id="btn-export-all-pdf" type="button" class="brand-gradient text-white font-semibold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition">
+                  <i data-lucide="printer" class="w-4 h-4"></i>
+                  সব জনশক্তির তালিকা (PDF)
+                </button>
+                <button id="btn-export-csv" type="button" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition">
+                  <i data-lucide="table" class="w-4 h-4"></i>
+                  Excel / CSV ডাউনলোড
+                </button>
+              </div>
+            </section>
+
+            <section class="card-soft p-5 space-y-3">
+              <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                <i data-lucide="database" class="w-5 h-5 text-emerald-700"></i>
+                ব্যাকআপ ও রিস্টোর (JSON)
+              </h2>
+              <p class="text-xs text-slate-500">সদস্য তালিকা, ব্র্যান্ডিং ও গুগল ড্রাইভ সিলেবাস লিংক ব্যাকআপ করে রাখুন। লোকাল PDF ফাইলগুলো আলাদাভাবে ব্রাউজারে থাকে।</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button id="btn-export-json" type="button" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  ব্যাকআপ ডাউনলোড
+                </button>
+                <label class="cursor-pointer bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-semibold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2">
+                  <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+                  <i data-lucide="upload" class="w-4 h-4"></i>
+                  ব্যাকআপ ইমপোর্ট
+                </label>
+              </div>
+            </section>
+
+            <section class="card-soft p-5 space-y-3 border-rose-100">
+              <h2 class="text-base font-bold text-rose-700 flex items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                রিসেট অপশন
+              </h2>
+              <p class="text-xs text-slate-500">ডিফল্ট নমুনা ডেটা ও সাথী সিলেবাসের ৮টি গুগল ড্রাইভ লিংক পুনরায় লোড করতে পারেন।</p>
+              <button id="btn-reset-demo" type="button" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-sm py-2.5 px-4 rounded-xl">
+                ডিফল্ট ডেটায় রিসেট করুন
+              </button>
+            </section>
+          </div>
+        `;
+      }
+
+      // 4. Syllabus Folder View (The core feature the user asked about!)
+      function renderSyllabusView() {
+        const currentFolder = getFolderMeta(viewFilter.folder);
+        const allFolderBooks = state.syllabus.filter(s => s.folder === viewFilter.folder);
+        const readSet = getReadSet();
+        const readDone = allFolderBooks.filter(b => readSet.has(b.id)).length;
+        const readPct = allFolderBooks.length ? Math.round((readDone / allFolderBooks.length) * 100) : 0;
+        const folderQuizzes = state.quizzes.filter(q => q.folder === viewFilter.folder);
+        const searchQ = (viewFilter.search || '').trim().toLowerCase();
+        const items = allFolderBooks.filter(s => !searchQ || s.title.toLowerCase().includes(searchQ));
+        const folderUrl = state.folderLinks[viewFilter.folder] || '';
+        const qAnswers = quizState.folder === viewFilter.folder ? quizState.answers : {};
+        const qSubmitted = quizState.folder === viewFilter.folder ? quizState.submitted : false;
+        let qScore = 0;
+        if (qSubmitted) folderQuizzes.forEach(q => { if (Number(qAnswers[q.id]) === Number(q.correctIndex)) qScore++; });
+
+        return `
+          <div class="space-y-4 fade-in">
+            <!-- Back Bar -->
+            <div class="flex items-center justify-between gap-2">
+              <button data-go-home="1" type="button" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                ড্যাশবোর্ড
+              </button>
+              <span class="text-sm font-bold px-3 py-1.5 rounded-full ${currentFolder.badge}">${currentFolder.label} সিলেবাস (${toBn(items.length)}টি)</span>
+            </div>
+
+            <!-- Folder Switcher Pills -->
+            <div class="grid grid-cols-3 gap-2">
+              ${SYLLABUS_FOLDERS.map(f => {
+                const cnt = state.syllabus.filter(x => x.folder === f.key).length;
+                const active = f.key === viewFilter.folder;
+                return `
+                  <button data-switch-folder="${f.key}" type="button" class="py-2.5 px-2 rounded-2xl text-sm font-bold border transition ${active ? `${f.bg} ${f.border} ${f.text} shadow-sm` : 'bg-white border-slate-200 text-slate-600'}">
+                    ${f.label} (${toBn(cnt)})
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Reading Progress + Quiz Sub-tabs -->
+            <div class="bg-slate-200/80 p-1 rounded-2xl grid grid-cols-2 gap-1">
+              <button data-syl-subtab="books" type="button" class="py-2 rounded-xl text-xs font-bold transition ${viewFilter.syllabusSubTab !== 'quiz' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600'}">PDF বই (${toBn(allFolderBooks.length)})</button>
+              <button data-syl-subtab="quiz" type="button" class="py-2 rounded-xl text-xs font-bold transition ${viewFilter.syllabusSubTab === 'quiz' ? 'bg-white text-emerald-800 shadow-sm' : 'text-slate-600'}">MCQ কুইজ (${toBn(folderQuizzes.length)})</button>
+            </div>
+
+            ${viewFilter.syllabusSubTab === 'quiz' ? `
+              <section class="card-soft p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="text-sm font-bold text-slate-800">${currentFolder.label} সিলেবাস MCQ কুইজ (${toBn(folderQuizzes.length)}টি প্রশ্ন)</div>
+                  ${isAdmin() ? `<button id="btn-add-quiz-q" type="button" class="brand-gradient text-white text-xs font-bold px-3 py-1.5 rounded-xl">+ প্রশ্ন যোগ করুন</button>` : ''}
+                </div>
+                ${qSubmitted && folderQuizzes.length ? `
+                  <div class="rounded-xl p-3 bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                    <div class="text-sm font-bold text-emerald-900">স্কোর: ${toBn(qScore)} / ${toBn(folderQuizzes.length)} (${toBn(Math.round((qScore / folderQuizzes.length) * 100))}%)</div>
+                    <button id="btn-retry-quiz" type="button" class="bg-white border border-emerald-300 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-lg">আবার দিন</button>
+                  </div>
+                ` : ''}
+                <div class="space-y-2.5">
+                  ${folderQuizzes.length ? folderQuizzes.map((q, qi) => `
+                    <article class="rounded-xl border border-slate-200 p-3 space-y-2 bg-slate-50/50">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="text-sm font-bold text-slate-800">${toBn(qi + 1)}. ${escapeHtml(q.question)}</div>
+                        ${isAdmin() ? `<button data-del-quiz="${q.id}" type="button" class="text-rose-500 p-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                      </div>
+                      <div class="grid gap-1.5">
+                        ${q.options.map((opt, oi) => {
+                          let cls = 'bg-white border-slate-200 text-slate-700';
+                          if (qSubmitted) {
+                            if (oi === q.correctIndex) cls = 'bg-emerald-100 border-emerald-500 text-emerald-900 font-bold';
+                            else if (Number(qAnswers[q.id]) === oi) cls = 'bg-rose-100 border-rose-400 text-rose-800';
+                          } else if (Number(qAnswers[q.id]) === oi) {
+                            cls = 'bg-emerald-50 border-emerald-600 text-emerald-900 font-bold';
+                          }
+                          return `<button type="button" data-quiz-q="${q.id}" data-quiz-opt="${oi}" ${qSubmitted ? 'disabled' : ''} class="text-left text-xs px-3 py-2 rounded-xl border ${cls}">${escapeHtml(opt)}</button>`;
+                        }).join('')}
+                      </div>
+                    </article>
+                  `).join('') : `<div class="text-center text-xs text-slate-500 py-6">এখনো কোনো প্রশ্ন যোগ করা হয়নি।</div>`}
+                </div>
+                ${folderQuizzes.length && !qSubmitted ? `<button id="btn-submit-quiz" type="button" class="w-full brand-gradient text-white font-bold text-sm py-2.5 rounded-xl">উত্তর জমা দিন ও স্কোর দেখুন</button>` : ''}
+              </section>
+            ` : `
+            <!-- Reading Progress Bar -->
+            <section class="card-soft p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-bold">
+                <span class="text-slate-700">পড়ার অগ্রগতি (${currentFolder.label})</span>
+                <span class="text-emerald-700">${toBn(readDone)} / ${toBn(allFolderBooks.length)}টি (${toBn(readPct)}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full brand-gradient rounded-full transition-all" style="width:${readPct}%"></div>
+              </div>
+            </section>
+
+            <!-- Add Books Action Card -->
+            <section class="card-soft p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="book-plus" class="w-5 h-5 text-emerald-700"></i>
+                  বই / PDF যুক্ত করুন
+                </h2>
+                ${folderUrl ? `
+                  <a href="${escapeHtml(safeUrl(folderUrl))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full hover:bg-emerald-100">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    Google Drive ফোল্ডার খুলুন
+                  </a>
+                ` : ''}
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button id="btn-add-drive-pdf" type="button" class="brand-gradient text-white font-semibold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition">
+                  <i data-lucide="link" class="w-4 h-4"></i>
+                  Google Drive লিংক যোগ করুন
+                </button>
+                <label class="cursor-pointer bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 font-semibold text-sm py-3 px-4 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition">
+                  <input id="input-local-pdf" type="file" accept="application/pdf,.pdf" class="hidden" />
+                  <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                  ফোন থেকে PDF আপলোড
+                </label>
+              </div>
+
+              <div class="bg-amber-50 border border-amber-200/70 rounded-xl p-3 text-xs text-amber-800 flex items-start gap-2">
+                <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
+                <span>বড় বই (৫–১৩ MB) বা সবার সাথে শেয়ার করার জন্য <strong>Google Drive লিংক</strong> ব্যবহার করা সবচেয়ে নিরাপদ। সরাসরি আপলোড করা PDF শুধু এই ব্রাউজারে (IndexedDB) সেভ থাকে।</span>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <input id="input-folder-link" type="url" placeholder="এই ফোল্ডারের Google Drive লিংক সেট করুন..." value="${escapeHtml(folderUrl)}" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <button id="btn-save-folder-link" type="button" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0">সেভ</button>
+              </div>
+            </section>
+
+            <!-- Search Inside Folder -->
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="syllabus-search" type="text" placeholder="বইয়ের নাম দিয়ে খুঁজুন..." value="${escapeHtml(viewFilter.search)}" class="w-full card-soft pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <!-- Book List -->
+            <section class="space-y-2.5">
+              ${items.length ? items.map((book, idx) => `
+                <article class="card-soft p-3.5 flex items-center gap-2.5 ${readSet.has(book.id) ? 'border-emerald-200 bg-emerald-50/30' : ''}">
+                  <button data-toggle-read="${book.id}" type="button" title="পড়া শেষ টিক দিন" class="w-8 h-8 rounded-full border-2 flex items-center justify-center shrink-0 transition ${readSet.has(book.id) ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300 text-transparent hover:border-emerald-500'}">
+                    <i data-lucide="check" class="w-4 h-4"></i>
+                  </button>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-sm font-bold text-slate-800 truncate">${toBn(idx + 1)}. ${escapeHtml(book.title)}</div>
+                    <div class="flex items-center gap-2 mt-0.5 text-xs text-slate-500">
+                      <span class="px-2 py-0.5 rounded-full font-semibold ${book.type === 'drive' ? 'bg-emerald-100 text-emerald-800' : 'bg-violet-100 text-violet-800'}">${book.type === 'drive' ? 'Google Drive' : 'লোকাল PDF'}</span>
+                      ${book.sizeText ? `<span>${escapeHtml(book.sizeText)}</span>` : ''}
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${book.type === 'drive'
+                      ? `<a href="${escapeHtml(safeUrl(book.url))}" target="_blank" rel="noopener noreferrer" title="পড়ুন / খুলুন" class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 flex items-center justify-center"><i data-lucide="external-link" class="w-4 h-4"></i></a>
+                         <button data-copy-url="${escapeHtml(safeUrl(book.url))}" type="button" title="লিংক কপি" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center justify-center"><i data-lucide="copy" class="w-4 h-4"></i></button>`
+                      : `<button data-open-local-pdf="${book.id}" type="button" title="PDF খুলুন" class="w-9 h-9 rounded-xl bg-violet-50 text-violet-700 hover:bg-violet-100 flex items-center justify-center"><i data-lucide="eye" class="w-4 h-4"></i></button>`
+                    }
+                    <button data-del-syllabus="${book.id}" type="button" title="মুছুন" class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                  </div>
+                </article>
+              `).join('') : `
+                <div class="card-soft p-8 text-center text-slate-500">
+                  <i data-lucide="folder-open" class="w-10 h-10 mx-auto text-slate-300 mb-2"></i>
+                  <div class="text-sm font-semibold">এই ফোল্ডারে এখনো কোনো বই নেই।</div>
+                  <div class="text-xs mt-1">উপরের বাটন থেকে Google Drive লিংক বা PDF আপলোড করুন।</div>
+                </div>
+              `}
+            </section>
+            `}
+          </div>
+        `;
+      }
+
+      // New Views: Login, OTP Reset, Profile
+      function renderLoginView() {
+        return `<div class="space-y-4 fade-in">
+          <button data-go-home="1" type="button" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200"><i data-lucide="arrow-left" class="w-4 h-4"></i> ড্যাশবোর্ড</button>
+          <section class="card-soft p-5 space-y-4">
+            <h2 class="text-lg font-bold text-slate-800">অ্যাকাউন্ট লগইন</h2>
+            <form id="form-login" class="space-y-3">
+              <input name="identifier" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="আইডি / মোবাইল / admin" />
+              <input name="password" type="password" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="পাসওয়ার্ড" />
+              <button type="submit" class="w-full brand-gradient text-white font-bold py-3 rounded-xl">লগইন করুন</button>
+            </form>
+            <div class="flex items-center justify-between text-xs">
+              <button id="btn-go-otp" type="button" class="font-bold text-amber-700 hover:underline">পাসওয়ার্ড ভুলে গেছেন? (OTP রিসেট)</button>
+              <button id="btn-login-to-pub" type="button" class="font-bold text-emerald-700 hover:underline">নতুন রেজিস্ট্রেশন</button>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600">
+              ডেমো অ্যাডমিন: <code>admin</code> / <code>${escapeHtml(state.adminAuth.password)}</code> · ডেমো সদস্য: <code>ORG-101</code> / <code>123456</code>
+            </div>
+          </section>
+        </div>`;
+      }
+
+      function renderOtpResetView() {
+        return `<div class="space-y-4 fade-in">
+          <button id="btn-back-login" type="button" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200"><i data-lucide="arrow-left" class="w-4 h-4"></i> লগইন</button>
+          <section class="card-soft p-5 space-y-4">
+            <h2 class="text-lg font-bold text-slate-800">পাসওয়ার্ড রিসেট (OTP)</h2>
+            ${!otpFlow.sent ? `
+              <form id="form-otp-request" class="space-y-3">
+                <input name="identifier" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="আইডি / মোবাইল নম্বর / admin" />
+                <button type="submit" class="w-full brand-gradient text-white font-bold py-3 rounded-xl">OTP পাঠান</button>
+              </form>
+            ` : `
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800">ডেমো OTP: <strong class="font-mono text-base">${escapeHtml(otpFlow.code)}</strong></div>
+              <form id="form-otp-verify" class="space-y-3">
+                <input name="otp" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-mono" placeholder="৬ সংখ্যার OTP" />
+                <input name="newPassword" type="password" minlength="4" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="নতুন পাসওয়ার্ড" />
+                <button type="submit" class="w-full brand-gradient text-white font-bold py-3 rounded-xl">পাসওয়ার্ড রিসেট করুন</button>
+              </form>
+            `}
+          </section>
+        </div>`;
+      }
+
+      function renderProfileView() {
+        const m = currentMember();
+        return `<div class="space-y-4 fade-in">
+          <div class="flex items-center justify-between gap-2">
+            <button data-go-home="1" type="button" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200"><i data-lucide="arrow-left" class="w-4 h-4"></i> ড্যাশবোর্ড</button>
+            <button id="btn-switch-login" type="button" class="text-xs font-bold bg-white border border-slate-200 px-3 py-2 rounded-xl">লগইন পরিবর্তন</button>
+          </div>
+          ${m ? `
+            <section class="card-soft p-5 space-y-3">
+              <div class="flex items-start justify-between">
+                <div>
+                  <h2 class="text-lg font-bold text-slate-800">${escapeHtml(m.name)}</h2>
+                  <div class="text-xs font-mono text-slate-500">${escapeHtml(m.id)} · ${escapeHtml(getTierMeta(m.tier).label)}</div>
+                  ${donationBadgeHtml(m)}
+                </div>
+                <span class="px-3 py-1 rounded-xl bg-rose-100 text-rose-800 font-bold text-sm">${escapeHtml(m.blood)}</span>
+              </div>
+              ${contactButtonsHtml(m.phone)}
+              <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+                <div class="text-xs font-bold text-slate-800">রক্তদান ট্র্যাকার (এক ক্লিকে আপডেট)</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btn-set-ready" type="button" class="py-2 rounded-xl text-xs font-bold border ${m.donationStatus !== 'rest' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200'}">রক্তদানে প্রস্তুত</button>
+                  <button id="btn-set-rest" type="button" class="py-2 rounded-xl text-xs font-bold border ${m.donationStatus === 'rest' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200'}">বিশ্রামে আছি</button>
+                </div>
+                <div class="flex gap-2">
+                  <input id="input-my-don-date" type="date" value="${escapeHtml(m.lastDonationDate || '')}" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white" />
+                  <button id="btn-save-my-don-date" type="button" class="bg-slate-800 text-white text-xs font-bold px-3 py-2 rounded-xl">তারিখ সেভ</button>
+                </div>
+              </div>
+            </section>
+          ` : `<section class="card-soft p-4 text-sm font-bold text-slate-800">অ্যাডমিন অ্যাকাউন্ট (${escapeHtml(state.adminAuth.username)})</section>`}
+          <section class="card-soft p-5 space-y-3">
+            <h3 class="text-base font-bold text-slate-800">পাসওয়ার্ড পরিবর্তন</h3>
+            <form id="form-change-pwd" class="space-y-3">
+              <input name="oldPwd" type="password" required placeholder="বর্তমান পাসওয়ার্ড" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" />
+              <input name="newPwd" type="password" minlength="4" required placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" />
+              <button type="submit" class="w-full brand-gradient text-white font-bold py-2.5 rounded-xl">আপডেট করুন</button>
+            </form>
+          </section>
+        </div>`;
+      }
+
+      // 5. Members Directory View
+      function renderMembersView() {
+        const tierKey = viewFilter.tier;
+        const meta = tierKey === 'all' ? null : getTierMeta(tierKey);
+        const searchQ = (viewFilter.search || '').trim().toLowerCase();
+
+        const list = getApprovedMembers().filter(m => {
+          if (tierKey !== 'all' && m.tier !== tierKey) return false;
+          if (!searchQ) return true;
+          return (
+            m.name.toLowerCase().includes(searchQ) ||
+            m.id.toLowerCase().includes(searchQ) ||
+            (m.phone || '').toLowerCase().includes(searchQ) ||
+            (m.unit || '').toLowerCase().includes(searchQ)
+          );
+        });
+
+        return `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-center justify-between gap-2">
+              <button data-go-home="1" type="button" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                ড্যাশবোর্ড
+              </button>
+              <div class="flex items-center gap-2">
+                <button id="btn-print-tier" type="button" class="inline-flex items-center gap-1 bg-white text-emerald-800 border border-emerald-200 text-xs font-bold px-3 py-2 rounded-xl hover:bg-emerald-50">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  PDF
+                </button>
+                <button id="btn-add-from-list" type="button" class="inline-flex items-center gap-1 brand-gradient text-white text-xs font-bold px-3 py-2 rounded-xl">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  যুক্ত করুন
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold text-slate-800">${meta ? `${meta.label} তালিকা` : 'সকল জনশক্তির তালিকা'}</h2>
+              <span class="text-xs font-bold bg-slate-200 text-slate-700 px-2.5 py-1 rounded-full">${toBn(list.length)} জন</span>
+            </div>
+
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="member-search" type="text" placeholder="নাম, আইডি, ফোন বা ইউনিট খুঁজুন..." value="${escapeHtml(viewFilter.search)}" class="w-full card-soft pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="space-y-2.5">
+              ${list.length ? list.map(m => {
+                const tm = getTierMeta(m.tier);
+                return `
+                  <article class="card-soft p-4 space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                          <span class="text-base font-bold text-slate-800">${escapeHtml(m.name)}</span>
+                          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${tm.bg} ${tm.text}">${tm.label}</span>
+                        </div>
+                        <div class="text-xs text-slate-500 mt-0.5 font-mono">${escapeHtml(m.id)} · যোগদান: ${escapeHtml(m.joinDate || '-')}</div>
+                        ${donationBadgeHtml(m)}
+                      </div>
+                      <span class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-100 px-2 py-1 rounded-lg">${escapeHtml(m.blood)}</span>
+                    </div>
+                    <div class="pt-1 border-t border-slate-100">${contactButtonsHtml(m.phone)}</div>
+                    <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+                      <span><strong>শাখা:</strong> ${escapeHtml(m.unit || '-')}</span>
+                      <span><strong>শিক্ষা:</strong> ${escapeHtml(m.education || '-')}</span>
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100 flex-wrap">
+                      ${isAdmin() ? `<button data-reset-pwd="${m.id}" type="button" class="text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1.5 rounded-lg inline-flex items-center gap-1"><i data-lucide="key-round" class="w-3.5 h-3.5"></i> রিসেট</button>` : ''}
+                      <button data-edit-member="${m.id}" type="button" class="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg inline-flex items-center gap-1">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i> এডিট
+                      </button>
+                      <button data-del-member="${m.id}" type="button" class="text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg inline-flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> মুছুন
+                      </button>
+                    </div>
+                  </article>
+                `;
+              }).join('') : `
+                <div class="card-soft p-8 text-center text-slate-500 text-sm">এই স্তরে কোনো তথ্য পাওয়া যায়নি।</div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+
+      // 6. Pending Approvals View
+      function renderPendingView() {
+        const list = getPendingMembers();
+        return `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-center justify-between">
+              <button data-go-home="1" type="button" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> ড্যাশবোর্ড
+              </button>
+              <span class="text-sm font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">${toBn(list.length)}টি পেন্ডিং</span>
+            </div>
+
+            ${list.length ? list.map(m => `
+              <article class="card-soft p-4 space-y-3 border-amber-200">
+                <div class="flex items-start justify-between">
+                  <div class="w-full space-y-1.5">
+                    <div class="text-base font-bold text-slate-800">${escapeHtml(m.name)}</div>
+                    <div class="text-xs font-semibold text-amber-700">আইডি: অনুমোদনের অপেক্ষায় (Approve করলে অটো-আইডি সক্রিয় হবে)</div>
+                    <div class="text-xs text-slate-500">স্তর: ${escapeHtml(getTierMeta(m.tier).label)} · রক্ত: ${escapeHtml(m.blood)} · শাখা: ${escapeHtml(m.unit || '-')}</div>
+                    ${contactButtonsHtml(m.phone)}
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <button data-approve-member="${m.id}" type="button" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold py-2 rounded-xl">অনুমোদন দিন</button>
+                  <button data-del-member="${m.id}" type="button" class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold py-2 rounded-xl">বাতিল</button>
+                </div>
+              </article>
+            `).join('') : `
+              <div class="card-soft p-10 text-center text-slate-500">
+                <i data-lucide="check-circle-2" class="w-10 h-10 mx-auto text-emerald-500 mb-2"></i>
+                <div class="text-sm font-bold text-slate-700">কোনো পেন্ডিং আবেদন নেই</div>
+                <div class="text-xs mt-1">নতুন নিবন্ধনের জন্য উপরের লগআউট/পাবলিক ফরম আইকনে ক্লিক করে টেস্ট করতে পারেন।</div>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // 7. Blood Group Filtered View
+      function renderBloodView() {
+        const bg = viewFilter.blood;
+        const list = getApprovedMembers().filter(m => m.blood === bg);
+        return `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-center justify-between gap-2">
+              <button data-go-home="1" type="button" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> ড্যাশবোর্ড
+              </button>
+              <button id="btn-print-blood" type="button" class="inline-flex items-center gap-1.5 bg-rose-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> ${escapeHtml(bg)} তালিকা PDF
+              </button>
+            </div>
+            <div class="card-soft p-4 bg-rose-50/60 border-rose-100 flex items-center justify-between">
+              <div class="text-lg font-bold text-rose-700">রক্তের গ্রুপ: ${escapeHtml(bg)}</div>
+              <div class="text-sm font-bold text-slate-700">${toBn(list.length)} জন</div>
+            </div>
+            <div class="space-y-2.5">
+              ${list.length ? list.map(m => `
+                <article class="card-soft p-4 flex items-center justify-between gap-2">
+                  <div class="flex-1 min-w-0">
+                    <div class="text-base font-bold text-slate-800">${escapeHtml(m.name)}</div>
+                    <div class="text-xs text-slate-500">${escapeHtml(getTierMeta(m.tier).label)} · ${escapeHtml(m.unit || '-')}</div>
+                    ${donationBadgeHtml(m)}
+                    <div class="mt-2 pt-2 border-t border-slate-100">${contactButtonsHtml(m.phone)}</div>
+                  </div>
+                  <span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 font-bold text-sm shrink-0">${escapeHtml(m.blood)}</span>
+                </article>
+              `).join('') : `<div class="card-soft p-8 text-center text-slate-500 text-sm">এই রক্তের গ্রুপে এখনো কেউ নিবন্ধিত নেই।</div>`}
+            </div>
+          </div>
+        `;
+      }
+
+      // 8. Public Registration Form View
+      function renderPublicFormView() {
+        return `
+          <div class="space-y-4 fade-in">
+            <div class="flex items-center justify-between">
+              <button data-go-home="1" type="button" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> অ্যাডমিন প্যানেল
+              </button>
+              <span class="text-xs font-bold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">পাবলিক নিবন্ধন ভিউ</span>
+            </div>
+
+            <section class="card-soft p-5 space-y-4">
+              <div>
+                <h2 class="text-lg font-bold text-slate-800">নতুন সদস্য আবেদন ফরম</h2>
+                <p class="text-xs text-slate-500 mt-0.5">এখানে জমা দেওয়া আবেদনগুলো অ্যাডমিনের "পেন্ডিং অনুমোদন" তালিকায় যুক্ত হবে।</p>
+              </div>
+              <form id="form-public-register" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">পূর্ণ নাম *</label>
+                  <input name="name" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="আপনার পূর্ণ নাম লিখুন" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">আবেদনের স্তর</label>
+                    <select name="tier" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white">
+                      ${TIERS.map(t => `<option value="${t.key}">${t.label}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">রক্তের গ্রুপ</label>
+                    <select name="blood" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white">
+                      ${BLOOD_GROUPS.map(b => `<option value="${b}">${b}</option>`).join('')}
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">মোবাইল নম্বর *</label>
+                    <input name="phone" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="017XX-XXXXXX" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">শাখা / ইউনিট</label>
+                    <input name="unit" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="যেমন: উপশাখা ১" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">শিক্ষাগত যোগ্যতা</label>
+                    <input name="education" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="অনার্স ২য় বর্ষ" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">পাসওয়ার্ড *</label>
+                    <input name="password" type="password" minlength="4" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="কমপক্ষে ৪ অক্ষর" />
+                  </div>
+                </div>
+                <button type="submit" class="w-full brand-gradient text-white font-bold py-3 rounded-xl">আবেদন জমা দিন</button>
+              </form>
+            </section>
+          </div>
+        `;
+      }
+
+      // =====================================================
+      // Modals
+      // =====================================================
+      function openMemberFormModal(existing = null, defaultTier = 'supporter') {
+        const isEdit = Boolean(existing);
+        const m = existing || { name: '', tier: defaultTier, blood: 'O+', phone: '', unit: '', education: '', joinDate: new Date().toISOString().slice(0, 10), note: '' };
+        openModal(isEdit ? 'তথ্য সম্পাদনা করুন' : 'নতুন জনশক্তি যুক্ত করুন', `
+          <form id="form-member-modal" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">পূর্ণ নাম *</label>
+              <input name="name" required value="${escapeHtml(m.name)}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="নাম লিখুন" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">স্তর</label>
+                <select name="tier" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white">
+                  ${TIERS.map(t => `<option value="${t.key}" ${m.tier === t.key ? 'selected' : ''}>${t.label}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">রক্তের গ্রুপ</label>
+                <select name="blood" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white">
+                  ${BLOOD_GROUPS.map(b => `<option value="${b}" ${m.blood === b ? 'selected' : ''}>${b}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">মোবাইল</label>
+                <input name="phone" value="${escapeHtml(m.phone)}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="017XX-XXXXXX" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">যোগদানের তারিখ</label>
+                <input name="joinDate" type="date" value="${escapeHtml(m.joinDate)}" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ইউনিট / শাখা</label>
+                <input name="unit" value="${escapeHtml(m.unit)}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">শিক্ষাগত যোগ্যতা</label>
+                <input name="education" value="${escapeHtml(m.education)}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" />
+              </div>
+            </div>
+            <button type="submit" class="w-full brand-gradient text-white font-bold py-3 rounded-xl">${isEdit ? 'আপডেট করুন' : 'যুক্ত করুন'}</button>
+          </form>
+        `);
+
+        document.getElementById('form-member-modal').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const payload = {
+            name: String(fd.get('name')).trim(),
+            tier: String(fd.get('tier')),
+            blood: String(fd.get('blood')),
+            phone: String(fd.get('phone')).trim(),
+            joinDate: String(fd.get('joinDate')),
+            unit: String(fd.get('unit')).trim(),
+            education: String(fd.get('education')).trim(),
+            status: 'approved'
+          };
+          if (!payload.name) return;
+
+          if (isEdit) {
+            const idx = state.members.findIndex(x => x.id === existing.id);
+            if (idx >= 0) state.members[idx] = { ...state.members[idx], ...payload };
+            showToast('তথ্য আপডেট হয়েছে!');
+          } else {
+            const newId = `ORG-${state.nextId++}`;
+            state.members.unshift({ id: newId, ...payload });
+            showToast(`নতুন যুক্ত হয়েছে (${newId})`);
+          }
+          saveState();
+          closeModal();
+          render();
+        });
+      }
+
+      function openAddDriveBookModal(folderKey) {
+        const meta = getFolderMeta(folderKey);
+        openModal(`${meta.label} ফোল্ডারে Google Drive লিংক যোগ করুন`, `
+          <form id="form-drive-book" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">বইয়ের নাম *</label>
+              <input name="title" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="যেমন: আসহাবে রাসুলের জীবন কথা (১).pdf" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Google Drive শেয়ার লিংক (URL) *</label>
+              <input name="url" type="url" required class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="https://drive.google.com/file/d/..." />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ফাইলের সাইজ (ঐচ্ছিক)</label>
+              <input name="sizeText" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" placeholder="যেমন: ৭.৬ MB" />
+            </div>
+            <button type="submit" class="w-full brand-gradient text-white font-bold py-3 rounded-xl">ফোল্ডারে যোগ করুন</button>
+          </form>
+        `);
+        document.getElementById('form-drive-book').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const title = String(fd.get('title')).trim();
+          const url = safeUrl(fd.get('url'));
+          const sizeText = String(fd.get('sizeText')).trim();
+          if (!title || !url) return;
+          state.syllabus.push({
+            id: 'SYL-' + Date.now(),
+            folder: folderKey,
+            title,
+            type: 'drive',
+            url,
+            sizeText,
+            addedAt: new Date().toISOString().slice(0, 10)
+          });
+          saveState();
+          closeModal();
+          showToast('বইটি সফলভাবে যুক্ত হয়েছে!');
+          render();
+        });
+      }
+
+      function openConfirmModal(title, message, onConfirm) {
+        openModal(title, `
+          <p class="text-sm text-slate-600">${escapeHtml(message)}</p>
+          <div class="flex gap-2.5 pt-2">
+            <button id="modal-cancel-btn" type="button" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl">বাতিল</button>
+            <button id="modal-confirm-btn" type="button" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl">নিশ্চিত করুন</button>
+          </div>
+        `);
+        document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+          closeModal();
+          onConfirm();
+        });
+      }
+
+      // =====================================================
+      // Event Binding
+      // =====================================================
+      function bindDynamicEvents() {
+        // Go Home buttons
+        document.querySelectorAll('[data-go-home]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeView = 'home';
+            viewFilter.search = '';
+            render();
+          });
+        });
+
+        // Dashboard actions
+        const heroPdf = document.getElementById('btn-hero-pdf');
+        if (heroPdf) heroPdf.addEventListener('click', () => printMemberReport('সকল নিবন্ধিত জনশক্তির তালিকা', getApprovedMembers()));
+
+        const heroAdd = document.getElementById('btn-hero-add');
+        if (heroAdd) heroAdd.addEventListener('click', () => openMemberFormModal());
+
+        const openPending = document.getElementById('btn-open-pending');
+        if (openPending) openPending.addEventListener('click', () => { activeView = 'pending'; render(); });
+
+        const syllabusAll = document.getElementById('btn-syllabus-all');
+        if (syllabusAll) syllabusAll.addEventListener('click', () => { activeView = 'syllabus'; viewFilter.folder = 'associate'; viewFilter.search = ''; render(); });
+
+        document.querySelectorAll('[data-open-tier]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeView = 'members';
+            viewFilter.tier = btn.dataset.openTier;
+            viewFilter.search = '';
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-open-folder]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeView = 'syllabus';
+            viewFilter.folder = btn.dataset.openFolder;
+            viewFilter.search = '';
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-open-blood]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeView = 'blood';
+            viewFilter.blood = btn.dataset.openBlood;
+            render();
+          });
+        });
+
+        // Members View
+        const memberSearch = document.getElementById('member-search');
+        if (memberSearch) {
+          memberSearch.addEventListener('input', (e) => {
+            viewFilter.search = e.target.value;
+            const pos = e.target.selectionStart;
+            render();
+            const inp = document.getElementById('member-search');
+            if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+          });
+        }
+
+        const printTier = document.getElementById('btn-print-tier');
+        if (printTier) {
+          printTier.addEventListener('click', () => {
+            const label = viewFilter.tier === 'all' ? 'সকল জনশক্তির তালিকা' : `${getTierMeta(viewFilter.tier).label} তালিকা`;
+            const list = getApprovedMembers().filter(m => viewFilter.tier === 'all' || m.tier === viewFilter.tier);
+            printMemberReport(label, list);
+          });
+        }
+
+        const addFromList = document.getElementById('btn-add-from-list');
+        if (addFromList) addFromList.addEventListener('click', () => openMemberFormModal(null, viewFilter.tier === 'all' ? 'supporter' : viewFilter.tier));
+
+        document.querySelectorAll('[data-edit-member]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = state.members.find(x => x.id === btn.dataset.editMember);
+            if (m) openMemberFormModal(m);
+          });
+        });
+
+        document.querySelectorAll('[data-del-member]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delMember;
+            openConfirmModal('সদস্য মুছে ফেলুন', 'আপনি কি নিশ্চিতভাবে এই তথ্যটি মুছে ফেলতে চান?', () => {
+              state.members = state.members.filter(x => x.id !== id);
+              saveState();
+              showToast('তথ্য মুছে ফেলা হয়েছে।');
+              render();
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-approve-member]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = state.members.find(x => x.id === btn.dataset.approveMember);
+            if (m) {
+              const newActiveId = `ORG-${state.nextId++}`;
+              m.id = newActiveId;
+              m.status = 'approved';
+              m.joinDate = new Date().toISOString().slice(0, 10);
+              saveState();
+              showToast(`অনুমোদিত! অটো-আইডি সক্রিয়: ${newActiveId}`);
+              render();
+            }
+          });
+        });
+
+        // Blood View
+        const printBlood = document.getElementById('btn-print-blood');
+        if (printBlood) {
+          printBlood.addEventListener('click', () => {
+            const list = getApprovedMembers().filter(m => m.blood === viewFilter.blood);
+            printMemberReport(`রক্তের গ্রুপ ${viewFilter.blood} তালিকা`, list);
+          });
+        }
+
+        // Syllabus View
+        document.querySelectorAll('[data-switch-folder]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            viewFilter.folder = btn.dataset.switchFolder;
+            viewFilter.search = '';
+            render();
+          });
+        });
+
+        const addDriveBtn = document.getElementById('btn-add-drive-pdf');
+        if (addDriveBtn) addDriveBtn.addEventListener('click', () => openAddDriveBookModal(viewFilter.folder));
+
+        const saveFolderLinkBtn = document.getElementById('btn-save-folder-link');
+        if (saveFolderLinkBtn) {
+          saveFolderLinkBtn.addEventListener('click', () => {
+            const inp = document.getElementById('input-folder-link');
+            state.folderLinks[viewFilter.folder] = inp.value.trim() ? safeUrl(inp.value.trim()) : '';
+            saveState();
+            showToast('ফোল্ডার লিংক সেভ হয়েছে!');
+            render();
+          });
+        }
+
+        const localPdfInp = document.getElementById('input-local-pdf');
+        if (localPdfInp) {
+          localPdfInp.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+              showToast('দয়া করে একটি PDF ফাইল নির্বাচন করুন।', 'error');
+              return;
+            }
+            const id = 'SYL-' + Date.now();
+            try {
+              await savePdfBlob(id, file, file.name);
+              state.syllabus.push({
+                id,
+                folder: viewFilter.folder,
+                title: file.name,
+                type: 'local',
+                url: '',
+                sizeText: formatBytes(file.size),
+                addedAt: new Date().toISOString().slice(0, 10)
+              });
+              saveState();
+              showToast('PDF সফলভাবে আপলোড হয়েছে!');
+              render();
+            } catch (err) {
+              showToast('লোকাল PDF সেভ করা যায়নি। Google Drive লিংক ব্যবহার করুন।', 'error');
+            }
+          });
+        }
+
+        const sylSearch = document.getElementById('syllabus-search');
+        if (sylSearch) {
+          sylSearch.addEventListener('input', (e) => {
+            viewFilter.search = e.target.value;
+            const pos = e.target.selectionStart;
+            render();
+            const inp = document.getElementById('syllabus-search');
+            if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+          });
+        }
+
+        document.querySelectorAll('[data-copy-url]').forEach(btn => {
+          btn.addEventListener('click', () => copyText(btn.dataset.copyUrl));
+        });
+
+        document.querySelectorAll('[data-open-local-pdf]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const rec = await getPdfBlob(btn.dataset.openLocalPdf).catch(() => null);
+            if (!rec || !rec.blob) {
+              showToast('এই PDF ফাইলটি এই ব্রাউজারে পাওয়া যায়নি।', 'error');
+              return;
+            }
+            const blobUrl = URL.createObjectURL(rec.blob);
+            window.open(blobUrl, '_blank', 'noopener');
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+          });
+        });
+
+        document.querySelectorAll('[data-del-syllabus]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.delSyllabus;
+            const item = state.syllabus.find(s => s.id === id);
+            openConfirmModal('বই মুছে ফেলুন', `"${item ? item.title : 'এই বই'}" ফোল্ডার থেকে মুছে ফেলতে চান?`, async () => {
+              if (item && item.type === 'local') await deletePdfBlob(id);
+              state.syllabus = state.syllabus.filter(s => s.id !== id);
+              saveState();
+              showToast('বইটি মুছে ফেলা হয়েছে।');
+              render();
+            });
+          });
+        });
+
+        // Branding Tab
+        const brandingForm = document.getElementById('form-branding');
+        if (brandingForm) {
+          brandingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            state.branding.orgName = String(fd.get('orgName')).trim() || 'আমার সংগঠন';
+            state.branding.subtitle = String(fd.get('subtitle')).trim();
+            saveState();
+            showToast('ব্র্যান্ডিং আপডেট হয়েছে!');
+            render();
+          });
+        }
+
+        document.querySelectorAll('[data-theme-primary]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.branding.primaryColor = btn.dataset.themePrimary;
+            state.branding.darkColor = btn.dataset.themeDark;
+            saveState();
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-logo-icon]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.branding.logoIcon = btn.dataset.logoIcon;
+            state.branding.logoDataUrl = '';
+            saveState();
+            render();
+          });
+        });
+
+        const logoFile = document.getElementById('input-logo-file');
+        if (logoFile) {
+          logoFile.addEventListener('change', (e) => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              state.branding.logoDataUrl = String(reader.result || '');
+              saveState();
+              showToast('লোগো আপলোড হয়েছে!');
+              render();
+            };
+            reader.readAsDataURL(f);
+          });
+        }
+
+        const rmLogo = document.getElementById('btn-remove-logo');
+        if (rmLogo) {
+          rmLogo.addEventListener('click', () => {
+            state.branding.logoDataUrl = '';
+            saveState();
+            render();
+          });
+        }
+
+        // Data & PDF Tab
+        const expAllPdf = document.getElementById('btn-export-all-pdf');
+        if (expAllPdf) expAllPdf.addEventListener('click', () => printMemberReport('সকল নিবন্ধিত জনশক্তির তালিকা', getApprovedMembers()));
+
+        const expCsv = document.getElementById('btn-export-csv');
+        if (expCsv) {
+          expCsv.addEventListener('click', () => {
+            const header = ['ID', 'নাম', 'স্তর', 'রক্তের গ্রুপ', 'মোবাইল', 'ইউনিট/শাখা', 'শিক্ষাগত যোগ্যতা', 'যোগদানের তারিখ'];
+            const rows = getApprovedMembers().map(m => [
+              m.id, m.name, getTierMeta(m.tier).label, m.blood, m.phone, m.unit, m.education, m.joinDate
+            ].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+            const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'songothon-members.csv';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('CSV ডাউনলোড হয়েছে!');
+          });
+        }
+
+        const expJson = document.getElementById('btn-export-json');
+        if (expJson) {
+          expJson.addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'songothon-backup.json';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('ব্যাকআপ ডাউনলোড হয়েছে!');
+          });
+        }
+
+        const impJson = document.getElementById('input-import-json');
+        if (impJson) {
+          impJson.addEventListener('change', (e) => {
+            const f = e.target.files && e.target.files[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(String(reader.result));
+                if (!parsed || !Array.isArray(parsed.members)) throw new Error('Invalid');
+                state = {
+                  branding: { ...DEFAULT_STATE.branding, ...(parsed.branding || {}) },
+                  nextId: Number(parsed.nextId) || DEFAULT_STATE.nextId,
+                  members: parsed.members,
+                  folderLinks: { ...DEFAULT_STATE.folderLinks, ...(parsed.folderLinks || {}) },
+                  syllabus: Array.isArray(parsed.syllabus) ? parsed.syllabus : clone(DEFAULT_STATE.syllabus)
+                };
+                saveState();
+                showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
+                render();
+              } catch (err) {
+                showToast('সঠিক JSON ব্যাকআপ ফাইল নির্বাচন করুন।', 'error');
+              }
+            };
+            reader.readAsText(f);
+          });
+        }
+
+        const resetBtn = document.getElementById('btn-reset-demo');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            openConfirmModal('রিসেট নিশ্চিত করুন', 'সব ডেটা ডিফল্ট নমুনা অবস্থায় ফিরে যাবে এবং সাথী সিলেবাসের ৮টি Google Drive লিংক পুনরায় যুক্ত হবে।', () => {
+              state = clone(DEFAULT_STATE);
+              saveState();
+              showToast('ডিফল্ট ডেটা রিস্টোর হয়েছে!');
+              render();
+            });
+          });
+        }
+
+        // New Feature Bindings
+        const goProf = document.getElementById('btn-go-profile');
+        if (goProf) goProf.addEventListener('click', () => { activeView = 'profile'; render(); });
+        const goLog = document.getElementById('btn-go-login');
+        if (goLog) goLog.addEventListener('click', () => { activeView = 'login'; render(); });
+        const swLog = document.getElementById('btn-switch-login');
+        if (swLog) swLog.addEventListener('click', () => { activeView = 'login'; render(); });
+        const goOtp = document.getElementById('btn-go-otp');
+        if (goOtp) goOtp.addEventListener('click', () => { otpFlow = { targetKey: '', targetType: '', code: '', sent: false }; activeView = 'otp'; render(); });
+        const backLog = document.getElementById('btn-back-login');
+        if (backLog) backLog.addEventListener('click', () => { activeView = 'login'; render(); });
+        const logToPub = document.getElementById('btn-login-to-pub');
+        if (logToPub) logToPub.addEventListener('click', () => { activeView = 'public'; render(); });
+
+        document.querySelectorAll('[data-reset-pwd]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = state.members.find(x => x.id === btn.dataset.resetPwd);
+            if (!m) return;
+            const temp = String(Math.floor(100000 + Math.random() * 900000));
+            openModal(`পাসওয়ার্ড রিসেট — ${m.name}`, `<form id="form-adm-rst" class="space-y-3">
+              <p class="text-xs text-slate-600">আইডি: <strong>${escapeHtml(m.id)}</strong></p>
+              <input name="newPwd" required minlength="4" value="${temp}" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm font-mono font-bold" />
+              <button type="submit" class="w-full bg-amber-600 text-white font-bold py-2.5 rounded-xl">রিসেট নিশ্চিত করুন</button>
+            </form>`);
+            document.getElementById('form-adm-rst').addEventListener('submit', (e) => {
+              e.preventDefault();
+              m.password = String(new FormData(e.target).get('newPwd')).trim();
+              saveState(); closeModal(); copyText(m.password);
+              showToast(`রিসেট সফল! নতুন পাসওয়ার্ড: ${m.password}`);
+            });
+          });
+        });
+
+        document.querySelectorAll('[data-syl-subtab]').forEach(btn => {
+          btn.addEventListener('click', () => { viewFilter.syllabusSubTab = btn.dataset.sylSubtab; render(); });
+        });
+        document.querySelectorAll('[data-toggle-read]').forEach(btn => {
+          btn.addEventListener('click', () => { toggleBookRead(btn.dataset.toggleRead); render(); });
+        });
+        const addQuizBtn = document.getElementById('btn-add-quiz-q');
+        if (addQuizBtn) {
+          addQuizBtn.addEventListener('click', () => {
+            openModal('নতুন MCQ প্রশ্ন যোগ করুন', `<form id="form-new-q" class="space-y-2.5">
+              <input name="question" required placeholder="প্রশ্ন *" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+              <input name="o0" required placeholder="অপশন ১ *" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+              <input name="o1" required placeholder="অপশন ২ *" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+              <input name="o2" required placeholder="অপশন ৩ *" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+              <input name="o3" required placeholder="অপশন ৪ *" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs" />
+              <select name="ci" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs bg-white"><option value="0">সঠিক: অপশন ১</option><option value="1">সঠিক: অপশন ২</option><option value="2">সঠিক: অপশন ৩</option><option value="3">সঠিক: অপশন ৪</option></select>
+              <button type="submit" class="w-full brand-gradient text-white font-bold py-2.5 rounded-xl">সেভ করুন</button>
+            </form>`);
+            document.getElementById('form-new-q').addEventListener('submit', (e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              state.quizzes.push({ id: 'Q-' + Date.now(), folder: viewFilter.folder, question: String(fd.get('question')).trim(), options: [fd.get('o0'), fd.get('o1'), fd.get('o2'), fd.get('o3')].map(v => String(v).trim()), correctIndex: Number(fd.get('ci')) });
+              saveState(); closeModal(); showToast('প্রশ্ন যোগ হয়েছে!'); render();
+            });
+          });
+        }
+        document.querySelectorAll('[data-del-quiz]').forEach(btn => {
+          btn.addEventListener('click', () => { state.quizzes = state.quizzes.filter(q => q.id !== btn.dataset.delQuiz); saveState(); render(); });
+        });
+        document.querySelectorAll('[data-quiz-q]').forEach(btn => {
+          btn.addEventListener('click', () => { if (quizState.submitted && quizState.folder === viewFilter.folder) return; quizState.folder = viewFilter.folder; quizState.answers[btn.dataset.quizQ] = Number(btn.dataset.quizOpt); render(); });
+        });
+        const subQuiz = document.getElementById('btn-submit-quiz');
+        if (subQuiz) subQuiz.addEventListener('click', () => { quizState.folder = viewFilter.folder; quizState.submitted = true; render(); });
+        const retQuiz = document.getElementById('btn-retry-quiz');
+        if (retQuiz) retQuiz.addEventListener('click', () => { quizState = { folder: viewFilter.folder, answers: {}, submitted: false }; render(); });
+
+        const loginForm = document.getElementById('form-login');
+        if (loginForm) {
+          loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const id = String(fd.get('identifier')).trim();
+            const pwd = String(fd.get('password'));
+            if (id.toLowerCase() === 'admin' && pwd === state.adminAuth.password) {
+              session = { role: 'admin', userId: 'admin' }; activeView = 'home'; showToast('অ্যাডমিন লগইন সফল!'); render(); return;
+            }
+            const m = state.members.find(x => x.id.toLowerCase() === id.toLowerCase() || normalizeTel(x.phone) === normalizeTel(id));
+            if (!m || m.status === 'pending' || m.password !== pwd) { showToast('আইডি, পাসওয়ার্ড বা অনুমোদন যাচাই করুন।', 'error'); return; }
+            session = { role: 'member', userId: m.id }; activeView = 'profile'; showToast(`স্বাগতম, ${m.name}!`); render();
+          });
+        }
+        const otpReq = document.getElementById('form-otp-request');
+        if (otpReq) {
+          otpReq.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = String(new FormData(e.target).get('identifier')).trim();
+            if (val.toLowerCase() === 'admin') { otpFlow = { targetKey: 'admin', targetType: 'admin', code: String(Math.floor(100000 + Math.random() * 900000)), sent: true }; render(); return; }
+            const m = state.members.find(x => x.id.toLowerCase() === val.toLowerCase() || normalizeTel(x.phone) === normalizeTel(val));
+            if (!m) { showToast('নিবন্ধিত অ্যাকাউন্ট পাওয়া যায়নি।', 'error'); return; }
+            otpFlow = { targetKey: m.id, targetType: 'member', code: String(Math.floor(100000 + Math.random() * 900000)), sent: true }; render();
+          });
+        }
+        const otpVer = document.getElementById('form-otp-verify');
+        if (otpVer) {
+          otpVer.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            if (String(fd.get('otp')).trim() !== otpFlow.code) { showToast('OTP কোড মিলেনি।', 'error'); return; }
+            const np = String(fd.get('newPassword'));
+            if (otpFlow.targetType === 'admin') state.adminAuth.password = np;
+            else { const m = state.members.find(x => x.id === otpFlow.targetKey); if (m) m.password = np; }
+            saveState(); showToast('পাসওয়ার্ড রিসেট সফল!'); activeView = 'login'; render();
+          });
+        }
+        const setRdy = document.getElementById('btn-set-ready');
+        if (setRdy) setRdy.addEventListener('click', () => { const m = currentMember(); if (m) { m.donationStatus = 'ready'; saveState(); showToast('রক্তদানে প্রস্তুত আপডেট হয়েছে!'); render(); } });
+        const setRst = document.getElementById('btn-set-rest');
+        if (setRst) setRst.addEventListener('click', () => { const m = currentMember(); if (m) { m.donationStatus = 'rest'; saveState(); showToast('বিশ্রামে আপডেট হয়েছে!'); render(); } });
+        const svDate = document.getElementById('btn-save-my-don-date');
+        if (svDate) svDate.addEventListener('click', () => { const m = currentMember(); if (m) { m.lastDonationDate = document.getElementById('input-my-don-date').value; saveState(); showToast('তারিখ সেভ হয়েছে!'); render(); } });
+        const chPwd = document.getElementById('form-change-pwd');
+        if (chPwd) {
+          chPwd.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const o = String(fd.get('oldPwd')), n = String(fd.get('newPwd'));
+            if (isAdmin()) { if (o !== state.adminAuth.password) { showToast('বর্তমান পাসওয়ার্ড ভুল।', 'error'); return; } state.adminAuth.password = n; }
+            else { const m = currentMember(); if (!m || o !== m.password) { showToast('বর্তমান পাসওয়ার্ড ভুল।', 'error'); return; } m.password = n; }
+            saveState(); e.target.reset(); showToast('পাসওয়ার্ড পরিবর্তিত হয়েছে!');
+          });
+        }
+
+        // Public Registration Form
+        const pubForm = document.getElementById('form-public-register');
+        if (pubForm) {
+          pubForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            state.members.unshift({
+              id: 'PEND-' + Date.now(),
+              name: String(fd.get('name')).trim(),
+              tier: String(fd.get('tier')),
+              blood: String(fd.get('blood')),
+              phone: String(fd.get('phone')).trim(),
+              password: String(fd.get('password') || '123456'),
+              unit: String(fd.get('unit')).trim(),
+              education: String(fd.get('education')).trim(),
+              joinDate: '',
+              donationStatus: 'ready',
+              lastDonationDate: '',
+              status: 'pending'
+            });
+            saveState();
+            showToast('আবেদন জমা হয়েছে! অ্যাডমিন Approve করলেই অটো-আইডি সক্রিয় হবে।');
+            e.target.reset();
+          });
+        }
+      }
+
+      // =====================================================
+      // Global Static Listeners
+      // =====================================================
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          activeView = 'home';
+          render();
+        });
+      });
+
+      document.getElementById('btn-top-syllabus').addEventListener('click', () => {
+        activeView = 'syllabus';
+        viewFilter.folder = 'associate';
+        viewFilter.search = '';
+        render();
+      });
+
+      document.getElementById('btn-public-mode').addEventListener('click', () => {
+        activeView = activeView === 'public' ? 'home' : 'public';
+        render();
+      });
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-root').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-root') closeModal();
+      });
+
+      // Boot
+      render();
+    })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        try {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        } catch (err) {}
+      });
+    }
+  </script>
+</body>
+</html>
